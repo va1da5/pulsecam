@@ -1,0 +1,4 @@
+# Cloudflare Pages config (read by `wrangler pages deploy` and by Git-connected builds)
+name = "pulsecam"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"

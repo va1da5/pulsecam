@@ -1,0 +1,426 @@
+/* Deliberately light only: with the front camera, the screen helps light the face. */
+:root {
+  --paper: #fffdfb;
+  --ink: #1b2130;
+  --muted: #5d6474;
+  --line: #e6dfdc;
+  --accent: #b8232f;
+  --accent-soft: #fbeceb;
+  color-scheme: light;
+  font: 16px/1.45 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+dl,
+dd,
+figure,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.secondary {
+  background: var(--ink);
+  color: #fff;
+}
+
+.quiet {
+  color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Camera */
+.viewfinder {
+  position: relative;
+  height: min(46svh, 420px);
+  min-height: 300px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--accent-soft);
+}
+
+.viewfinder video,
+.viewfinder canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mirrored video,
+.mirrored canvas {
+  transform: scaleX(-1);
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--accent-soft);
+}
+
+.cover h1 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.camera-buttons {
+  position: absolute;
+  inset: 10px 10px auto;
+  display: flex;
+  justify-content: space-between;
+}
+
+.camera-buttons button,
+.hint span {
+  background: rgb(255 253 251 / 0.92);
+}
+
+.hint {
+  position: absolute;
+  inset: auto 10px 12px;
+  text-align: center;
+}
+
+.hint span {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* The frame is the lamp: the video shrinks to make room, so the preview stays uncovered. */
+.viewfinder.lit {
+  --side: 28px;
+  --end: 56px;
+  height: calc(min(38svh, 360px) + 2 * var(--end));
+  min-height: calc(240px + 2 * var(--end));
+  margin-inline: -16px;
+  border-radius: 32px;
+  background: #fff;
+  dynamic-range-limit: no-limit;
+}
+
+.viewfinder.lit video,
+.viewfinder.lit canvas:not(.hdr-light) {
+  inset: var(--end) var(--side);
+  width: calc(100% - 2 * var(--side));
+  height: calc(100% - 2 * var(--end));
+  border-radius: 14px;
+}
+
+.viewfinder.lit .camera-buttons {
+  inset: calc(var(--end) + 10px) calc(var(--side) + 10px) auto;
+}
+
+.viewfinder.lit .hint {
+  inset: auto calc(var(--side) + 10px) calc(var(--end) + 12px);
+}
+
+.lit .camera-buttons {
+  gap: 8px;
+}
+
+.lit .camera-buttons button {
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.face-light {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.face-light:has(input:disabled) {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.face-light small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.face-light input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Result */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+}
+
+.bpm {
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.bpm strong {
+  font-size: 4rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  text-align: right;
+  text-wrap: balance;
+}
+
+.strip {
+  display: block;
+  width: 100%;
+  height: 96px;
+  border: 1px solid #eebfbd;
+  border-radius: 4px;
+}
+
+progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+}
+
+.controls > button {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.modes {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.modes button {
+  padding: 0 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.modes button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  opacity: 1;
+}
+
+/* Signal details */
+.details {
+  border-block: 1px solid var(--line);
+}
+
+.details summary {
+  padding: 12px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.details[open] {
+  padding-bottom: 14px;
+}
+
+.details figcaption {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.details svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.details polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.details .axis {
+  stroke: var(--line);
+}
+
+.details circle {
+  fill: var(--accent);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
+.details text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.details .peak {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.details dl {
+  margin-top: 10px;
+  font-size: 0.9375rem;
+}
+
+.details dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.details dt {
+  color: var(--muted);
+}
+
+.details dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* History */
+.history h2 {
+  font-size: 1.125rem;
+  margin-bottom: 4px;
+}
+
+.history li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.history strong {
+  min-width: 2.2ch;
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.history span {
+  flex: 1;
+}
+
+.history small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.history .quiet {
+  padding-right: 0;
+}
+
+.footnote {
+  font-size: 0.875rem;
+}
